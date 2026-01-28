@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Entry Website</title>
+    <style>
+        /* CSS goes here */
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        form { max-width: 400px; margin-bottom: 20px; }
+        input, textarea { width: 100%; padding: 8px; margin: 5px 0; }
+        button { padding: 10px; background: #007bff; color: white; border: none; cursor: pointer; }
+        button:hover { background: #0056b3; }
+        #data-list { margin-top: 20px; }
+        .entry { border: 1px solid #ccc; padding: 10px; margin: 5px 0; }
+    </style>
+</head>
+<body>
+    <h1>Data Entry Form</h1>
+    <form id="data-form">
+        <label for="name">Name:</label>
+        <input type="text" id="name" required>
+        
+        <label for="email">Email:</label>
+        <input type="email" id="email" required>
+        
+        <label for="message">Message:</label>
+        <textarea id="message" rows="4" required></textarea>
+        
+        <button type="submit">Submit</button>
+    </form>
+    
+    <h2>Entered Data</h2>
+    <div id="data-list"></div>
+    
+    <script>
+        // JavaScript goes here
+        const form = document.getElementById('data-form');
+        const dataList = document.getElementById('data-list');
+        
+        // Load existing data from localStorage
+        let entries = JSON.parse(localStorage.getItem('dataEntries')) || [];
+        displayEntries();
+        
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const name = document.getElementById('name').value;
+            const email = document.getElementById('email').value;
+            const message = document.getElementById('message').value;
+            
+            const entry = { name, email, message, timestamp: new Date().toLocaleString() };
+            entries.push(entry);
+            localStorage.setItem('dataEntries', JSON.stringify(entries));
+            
+            displayEntries();
+            form.reset();
+        });
+        
+        function displayEntries() {
+            dataList.innerHTML = '';
+            entries.forEach((entry, index) => {
+                const div = document.createElement('div');
+                div.className = 'entry';
+                div.innerHTML = `
+                    <strong>${entry.name}</strong> (${entry.email})<br>
+                    ${entry.message}<br>
+                    <small>Submitted: ${entry.timestamp}</small>
+                    <button onclick="deleteEntry(${index})">Delete</button>
+                `;
+                dataList.appendChild(div);
+            });
+        }
+        
+        function deleteEntry(index) {
+            entries.splice(index, 1);
+            localStorage.setItem('dataEntries', JSON.stringify(entries));
+            displayEntries();
+        }
+    </script>
+</body>
+</html>
